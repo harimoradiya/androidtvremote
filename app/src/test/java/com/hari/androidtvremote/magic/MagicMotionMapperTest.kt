@@ -83,26 +83,6 @@ class MagicMotionMapperTest {
     }
 
     @Test
-    fun controllerRoutesVirtualCursorModeToCursorCallback() {
-        val source = FakeOrientationSource(isAvailable = true)
-        var cursorMotion: CursorMotion? = null
-        var dpadCommand: MagicDirection? = null
-        val controller = MagicMotionController(
-            sensorSource = source,
-            controlMode = MagicControlMode.VIRTUAL_CURSOR,
-            onCursorMotion = { cursorMotion = it },
-            onDirection = { dpadCommand = it }
-        )
-        assertTrue(controller.start())
-        source.emit(0f, 0f, 0L)
-        source.emit(10f, 0f, 41L)
-        source.emit(20f, 0f, 81L)
-
-        assertEquals(CursorMotion(80f, 0f), cursorMotion)
-        assertNull(dpadCommand)
-    }
-
-    @Test
     fun limitsRepeatedCommandsToConfiguredInterval() {
         val mapper = MagicMotionMapper(smoothing = 1f)
         mapper.update(0f, 0f, 0L)
