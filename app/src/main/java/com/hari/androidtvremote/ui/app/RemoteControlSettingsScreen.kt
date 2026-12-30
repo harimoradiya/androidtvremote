@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: documents and configures MAGIC sensitivity.
 package com.hari.androidtvremote.ui.app
 
 import androidx.compose.animation.core.animateDpAsState
@@ -51,6 +52,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -78,10 +80,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hari.androidtvremote.magic.MagicControlMode
 
 @Preview(showBackground = true)
 @Composable
@@ -94,6 +98,13 @@ fun RemoteControlSettingsScreenPreview() {
         remoteApps = resolveRemoteShortcutApps(defaultRemoteShortcutOrder()),
         onBack = {},
         onDefaultPadModeChange = {},
+        magicSensitivity = 1f,
+        onMagicSensitivityChange = {},
+        magicDeadZone = 5f,
+        onMagicDeadZoneChange = {},
+        magicControlMode = MagicControlMode.D_PAD,
+        supportsVirtualCursor = false,
+        onMagicControlModeChange = {},
         onHapticsChange = {},
         onKeepScreenAwakeChange = {},
         onRemoteShelfModeChange = {},
@@ -113,6 +124,13 @@ fun RemoteControlSettingsScreen(
     remoteApps: List<RemoteShortcutApp>,
     onBack: () -> Unit,
     onDefaultPadModeChange: (RemotePadMode) -> Unit,
+    magicSensitivity: Float,
+    onMagicSensitivityChange: (Float) -> Unit,
+    magicDeadZone: Float,
+    onMagicDeadZoneChange: (Float) -> Unit,
+    magicControlMode: MagicControlMode,
+    supportsVirtualCursor: Boolean,
+    onMagicControlModeChange: (MagicControlMode) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
     onKeepScreenAwakeChange: (Boolean) -> Unit,
     onRemoteShelfModeChange: (RemoteShelfMode) -> Unit,
@@ -157,6 +175,91 @@ fun RemoteControlSettingsScreen(
 
                 item {
                     SettingSubtitle(text = "Remote Controls")
+                }
+                item {
+                    SettingItemRow(
+                        title = "MAGIC output",
+                        desc = "Choose how phone movement controls a compatible TV"
+                    )
+                }
+                item {
+                    SettingItemRow(
+                        title = "D-pad directions",
+                        desc = "Sends standard directional key commands",
+                        icon = Icons.Filled.GridView,
+                        onClick = { onMagicControlModeChange(MagicControlMode.D_PAD) },
+                        action = {
+                            RadioButton(
+                                selected = magicControlMode == MagicControlMode.D_PAD,
+                                onClick = { onMagicControlModeChange(MagicControlMode.D_PAD) }
+                            )
+                        }
+                    )
+                }
+                item {
+                    SettingItemRow(
+                        enabled = supportsVirtualCursor,
+                        title = "Virtual cursor",
+                        desc = if (supportsVirtualCursor) {
+                            "Moves and selects with the TV's advertised mouse-control capability"
+                        } else {
+                            "Unavailable: the current TV connection does not advertise mouse control"
+                        },
+                        icon = Icons.Filled.TouchApp,
+                        onClick = {
+                            if (supportsVirtualCursor) {
+                                onMagicControlModeChange(MagicControlMode.VIRTUAL_CURSOR)
+                            }
+                        },
+                        action = {
+                            RadioButton(
+                                selected = magicControlMode == MagicControlMode.VIRTUAL_CURSOR,
+                                onClick = {
+                                    if (supportsVirtualCursor) {
+                                        onMagicControlModeChange(MagicControlMode.VIRTUAL_CURSOR)
+                                    }
+                                },
+                                enabled = supportsVirtualCursor
+                            )
+                        }
+                    )
+                }
+                item {
+                    SettingItemRow(
+                        title = "Motion mapping",
+                        desc = "Smooths motion and filters small accidental movements",
+                        icon = Icons.Filled.GridView
+                    )
+                }
+                item {
+                    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                        Text(
+                            text = "Sensitivity: ${(magicSensitivity * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Slider(
+                            value = magicSensitivity,
+                            onValueChange = onMagicSensitivityChange,
+                            valueRange = 0.5f..2f,
+                            steps = 5
+                        )
+                    }
+                }
+                item {
+                    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                        Text(
+                            text = "Dead zone: ${magicDeadZone.roundToInt()}°",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Slider(
+                            value = magicDeadZone,
+                            onValueChange = onMagicDeadZoneChange,
+                            valueRange = 2f..10f,
+                            steps = 7
+                        )
+                    }
                 }
                 item {
                     SettingItemRow(

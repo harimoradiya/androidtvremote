@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: exposes capability-gated ConnectSDK pointer actions.
 package com.hari.androidtvremote.ui.app
 
 import android.app.Application
@@ -24,6 +25,7 @@ import com.connectsdk.service.CastService as ConnectSdkCastService
 import com.connectsdk.service.DeviceService
 import com.connectsdk.service.capability.MediaControl
 import com.connectsdk.service.capability.MediaPlayer
+import com.connectsdk.service.capability.MouseControl
 import com.connectsdk.service.capability.VolumeControl
 import com.connectsdk.service.capability.listeners.ResponseListener
 import com.connectsdk.service.command.ServiceCommandError
@@ -34,6 +36,7 @@ import com.hari.androidtvremote.utils.Constant
 import com.hari.androidtvremote.androidLib.AndroidRemoteTv
 import com.hari.androidtvremote.androidLib.AndroidTvListener
 import com.hari.androidtvremote.androidLib.remote.Remotemessage
+import com.hari.androidtvremote.magic.VirtualCursorChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -72,6 +75,7 @@ data class TvRemoteUiState(
     val volumeLevel: Int? = null,
     val isMuted: Boolean = false,
     val isVoiceActive: Boolean = false,
+    val supportsVirtualCursor: Boolean = false,
     val cast: CastPlaybackUiState = CastPlaybackUiState(),
     val showRatingPrompt: Boolean = false
 )
@@ -112,6 +116,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
     private var pendingDeviceId: String? = null
     private var activeDeviceId: String? = null
     private var currentConnectableListener: ConnectableDeviceListener? = null
+    private val virtualCursorChannel = VirtualCursorChannel()
     private var playbackPollJob: Job? = null
     private var heartbeatJob: Job? = null
     private var mediaControl: MediaControl? = null
@@ -142,6 +147,51 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
             Timber.w("[Connection] Network lost")
         }
     }
+
+    fun moveVirtualCursor(dx: Float, dy: Float) {
+        if ((dx == 0f && dy == 0f) || !checkConnectionGuard()) return
+        val mouseControl = activeMouseControl()
+        if (mouseControl == null) {
+            Timber.w("[MAGIC] Virtual cursor is unavailable for the connected device")
+            virtualCursorChannel.disconnect()
+            _uiState.update { it.copy(supportsVirtualCursor = false) }
+            return
+        }
+        mouseControl.move(dx.toDouble(), dy.toDouble())
+    }
+
+    fun connectVirtualCursor() {
+        if (!checkConnectionGuard()) return
+        val mouseControl = activeMouseControl()
+        if (mouseControl == null) {
+            Timber.w("[MAGIC] Cannot connect virtual cursor: MouseControl is unsupported")
+            virtualCursorChannel.disconnect()
+            _uiState.update { it.copy(supportsVirtualCursor = false) }
+            return
+        }
+        virtualCursorChannel.connect(mouseControl)
+    }
+
+    fun disconnectVirtualCursor() {
+        virtualCursorChannel.disconnect()
+    }
+
+    fun clickVirtualCursor() {
+        if (!checkConnectionGuard()) return
+        val mouseControl = activeMouseControl()
+        if (mouseControl == null) {
+            Timber.w("[MAGIC] Virtual cursor click is unavailable for the connected device")
+            virtualCursorChannel.disconnect()
+            _uiState.update { it.copy(supportsVirtualCursor = false) }
+            return
+        }
+        mouseControl.click()
+    }
+
+    private fun activeMouseControl(): MouseControl? =
+        Constant.connectableDevice
+            ?.takeIf { it.isConnected }
+            ?.getCapability(MouseControl::class.java)
 
     private var lastBackgroundTime = 0L
 
@@ -298,6 +348,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
 
     private fun disconnectCurrentDeviceInternal(manual: Boolean) {
         connectionGeneration += 1
+        virtualCursorChannel.disconnect()
         prefs.edit { putBoolean(Constant.PREF_MANUAL_DISCONNECT, manual) }
         if (manual) {
             autoReconnectScheduleJob?.cancel()
@@ -328,6 +379,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
         _uiState.update {
             it.copy(
                 connectedDevice = null,
+                supportsVirtualCursor = false,
                 isConnecting = false,
                 pairingRequired = false,
                 pairingError = null,
@@ -792,6 +844,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
     }
 
     override fun onCleared() {
+        virtualCursorChannel.disconnect()
         super.onCleared()
         autoReconnectScheduleJob?.cancel()
         autoReconnectJob?.cancel()
@@ -989,6 +1042,8 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
                         connectedDevice = connectableDevice.toUiModel(
                             isPaired = true, isConnected = true, isConnecting = false
                         ),
+                        supportsVirtualCursor =
+                            connectableDevice.getCapability(MouseControl::class.java) != null,
                         isConnecting = false, pairingRequired = false,
                         pairingError = null,
                         statusMessage = "${connectableDevice.friendlyName} connected",
@@ -1015,7 +1070,13 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
                 connectableDevice: ConnectableDevice,
                 added: List<String>,
                 removed: List<String>
-            ) = Unit
+            ) {
+                if (!isActiveConnection(connectionToken)) return
+                val supportsCursor =
+                    connectableDevice.getCapability(MouseControl::class.java) != null
+                if (!supportsCursor) virtualCursorChannel.disconnect()
+                _uiState.update { it.copy(supportsVirtualCursor = supportsCursor) }
+            }
 
             override fun onConnectionFailed(
                 connectableDevice: ConnectableDevice,
@@ -1335,6 +1396,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
     private fun handleDeviceDisconnected() {
         // Guard against being called multiple times for the same disconnect
         // (e.g. both the heartbeat and the reader thread firing simultaneously)
+        virtualCursorChannel.disconnect()
         val wasConnected = Constant.isConnected.value
         autoReconnectInFlight.set(false)
         pendingDeviceId = null
@@ -1355,6 +1417,7 @@ class TvRemoteViewModel(application: Application) : AndroidViewModel(application
         _uiState.update {
             it.copy(
                 connectedDevice = null, isConnecting = false,
+                supportsVirtualCursor = false,
                 pairingRequired = false, pairingError = null,
                 isVoiceActive = false, cast = CastPlaybackUiState(),
                 statusMessage = if (manuallyDisconnected) "Disconnected" else "Connection lost",

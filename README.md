@@ -1,4 +1,8 @@
-# Remote for Android TV
+# Remote for Android TV - anonymousik fork
+
+This repository is an independent fork of [TV Remote for Android TV](https://github.com/harimoradiya/TV-Remote-for-Android-TV), originally created by **Hari Moradiya**. Upstream project history, attribution, Apache License 2.0 terms, and applicable third-party notices are retained. New work in this fork is identified in the changelog and source-file notices.
+
+This fork adds **MAGIC mode**, an optional, locally processed motion-control mode. It uses the phone's rotation sensor for D-pad navigation and can use a virtual cursor only when the active ConnectSDK device advertises actual mouse-control support. The Android TV protocol implementation itself does **not** support relative mouse movement. MAGIC is a functional inspiration only: this project is not affiliated with, endorsed by, or sponsored by LG, and the MAGIC implementation does not copy LG code or use LG logos or assets.
 
 [![Android CI](https://github.com/harimoradiya/TV-Remote-for-Android-TV/actions/workflows/android.yml/badge.svg)](https://github.com/harimoradiya/TV-Remote-for-Android-TV/actions/workflows/android.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -38,6 +42,7 @@ The goal is simple: pick up your phone, connect to your TV, and control it natur
 
 - **Local Network Auto-Discovery**: Automatic discovery of compatible Android TVs on the same local Wi-Fi network using **ConnectSDK** (Chromecast, Cast services).
 - **Smooth Navigation**: D-pad control and gesture touchpad controls.
+- **MAGIC motion mode (this fork)**: Tilt the phone to send rate-limited D-pad directions, or select virtual-cursor output when the connected service advertises ConnectSDK mouse control. Recalibrate and adjust sensitivity/dead zone in Remote Controls settings.
 - **Universal Input controls**: Select, Back, Home, and TV Menu buttons.
 - **Volume and Power Controls**: Control your TV volume and trigger power-off/standby (on supported TVs).
 - **IME Keyboard Sync**: Sync typing from your mobile device directly to your Android TV search fields and text boxes.
@@ -79,17 +84,19 @@ The goal is simple: pick up your phone, connect to your TV, and control it natur
 The project uses clean architectural design patterns with structured separation of concerns:
 - **UI & Presentation**: Jetpack Compose screens and themes. State management is driven by a single unified `TvRemoteViewModel` exposed as `StateFlow`.
 - **Navigation**: Structured graph defined in `AppNavGraph.kt`.
-- **Low-Level Android TV Lib**: Lower-level pairing, certificate generation, connection handshake, and protocol message delivery are managed cleanly in `androidLib/`.
+- **Low-Level Android TV Lib**: Pairing, certificate generation, connection handshake, and protocol message delivery are managed in `app/src/main/java/com/hari/androidtvremote/androidLib/`.
 - **Services**: `CastService` and `KeepAliveService` ensure background connection stability and notifications are handled cleanly without memory leaks.
+- **MAGIC (this fork)**: `magic/` keeps orientation sensor registration and pure motion mapping separate from protocol delivery. The UI uses the existing `TvRemoteViewModel.sendKey` path for D-pad output and capability-gated ConnectSDK `MouseControl` for virtual-cursor output.
 
 ---
 
 ## Requirements
 
 - Android SDK version 24 (Android 7.0) or higher.
-- Java Development Kit (JDK) 17.
+- Java Development Kit (JDK) 21 to run the configured Gradle daemon; app source and target compatibility remain Java 17.
 - A physical Android TV or Android TV emulator.
 - Both devices (Phone and TV) must be connected to the exact same Wi-Fi subnet.
+- MAGIC mode requires a device with a game rotation vector or rotation vector sensor. Devices without either sensor can continue using the regular D-pad and touchpad.
 
 ---
 
@@ -97,25 +104,20 @@ The project uses clean architectural design patterns with structured separation 
 
 To build the project yourself:
 
-1. Clone the repository:
+1. Clone this fork and check out the feature branch:
    ```bash
-   git clone https://github.com/harimoradiya/TV-Remote-for-Android-TV.git
-   cd TV-Remote-for-Android-TV
+   git clone https://github.com/anonymousik/androidtvremote-magicmod.git
+   cd androidtvremote-magicmod
+   git checkout feature/magic-gyroscope
    ```
-2. Open the project in **Android Studio**.
-3. Generate a mock `google-services.json` or place your own inside the `app/` directory (required by the Firebase plugin). A dummy format:
-   ```json
-   {
-     "project_info": { "project_number": "123", "project_id": "mock-id", "storage_bucket": "mock.appspot.com" },
-     "client": [{ "client_info": { "mobilesdk_app_id": "1:123:android:123", "android_client_info": { "package_name": "com.hari.androidtvremote" } }, "api_key": [{ "current_key": "mock" }], "services": {} }],
-     "configuration_version": "1"
-   }
-   ```
-4. Build the debug APK via Gradle:
+2. Install Android SDK platform/build tools for compile SDK 36 and JDK 21, then open the project in **Android Studio** or use the Gradle wrapper.
+3. The Google Services Gradle plugin requires a `google-services.json` in `app/`. Use a Firebase configuration for package `com.hari.androidtvremote`; this ignored local file is not part of the repository. Do not commit credentials or production configuration.
+4. Run tests and build the debug APK:
    ```bash
-   ./gradlew assembleDebug
+   ./gradlew :app:testDebugUnitTest
+   ./gradlew :app:assembleDebug
    ```
-5. Deploy to your connected device/emulator.
+5. Install the generated APK on a connected device/emulator from Android Studio or with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
 ---
 
@@ -126,7 +128,13 @@ To build the project yourself:
 3. Tap on the **Cast/Discover** icon in the top right.
 4. Select your Android TV from the discovered device list.
 5. If pairing for the first time, a pairing code will appear on the TV screen. Enter it in the app's pairing dialog to establish a secure SSL/TLS connection.
-6. Once connected, use the remote pad, touchpad, volume keys, and keyboard!
+6. Once connected, use the remote pad, touchpad, volume keys, and keyboard. On Android TV, accept the pairing request/code if prompted.
+
+## MAGIC motion mode
+
+On the remote screen, enable **MAGIC direction mode**, hold the phone in the desired neutral position, and tap **Calibrate neutral position** whenever you want to reset that reference. Tilt the phone to navigate; switch MAGIC off at any time to return to the regular D-pad or touchpad. In **Settings → Remote Controls**, choose D-pad or virtual-cursor output and adjust **Sensitivity** and **Dead zone**. Motion is smoothed and output is rate-limited.
+
+MAGIC uses the game rotation vector when available, otherwise the rotation vector. It requires one of those sensors; it does not fall back to integrating raw gyroscope readings. The remote screen is locked to portrait, and sensor axes are remapped to the display orientation. D-pad output sends standard Android TV key commands. Virtual-cursor output uses the existing ConnectSDK `MouseControl` only when the active device actually advertises that capability; the Android TV Remote protobuf path itself has no cursor movement messages. The current app discovery setup registers the Cast service only, so normal Android TV connections do not offer cursor support and the option remains disabled. The regular touchpad and standard remote controls remain available.
 
 ---
 
@@ -160,7 +168,8 @@ CHANGELOG.md
 
 ## Privacy and Security
 
-- **No Data Harvesting**: The app operates locally. No private data, IP addresses, TV identifiers, or keystores are uploaded to external servers.
+- **Sensor data stays on the device**: MAGIC orientation samples are processed locally and are never uploaded. The TV receives mapped D-pad commands or, only with an advertised `MouseControl` capability, relative cursor movement/clicks; raw sensor readings are never sent.
+- **Local network**: TV discovery and pairing/control use the existing local network mechanisms. Other features and upstream integrations remain as documented in the original project.
 - **No Monetization Identifiers**: We have removed all ad-tracking tags and identifiers.
 - **Secure Transport**: Pairing and remote messaging occur over encrypted SSL sockets.
 
@@ -190,7 +199,7 @@ Optional donations to the developer, Hari Moradiya, help support ongoing mainten
 
 ## Disclaimer
 
-This application is an independent project and is not affiliated with, endorsed by, or sponsored by Google LLC, Android TV, Google TV, or any television manufacturer.
+This application is an independent project and is not affiliated with, endorsed by, or sponsored by Google LLC, Android TV, Google TV, LG, or any television manufacturer. “MAGIC” is only the name of this fork's motion-navigation mode and does not indicate an official LG feature or product.
 
 ---
 
@@ -205,3 +214,5 @@ This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE
 **Hari Moradiya**  
 Email: harimoradiya123@gmail.com  
 GitHub: [harimoradiya](https://github.com/harimoradiya)
+
+**Fork and MAGIC mode:** [anonymousik/androidtvremote-magicmod](https://github.com/anonymousik/androidtvremote-magicmod). Report reproducible fork-specific issues in this repository's issue tracker; report upstream issues to the original repository.

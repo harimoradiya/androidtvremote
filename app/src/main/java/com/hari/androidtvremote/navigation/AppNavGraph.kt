@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: stores MAGIC mode and sensitivity UI state.
 package com.hari.androidtvremote.navigation
 
 import android.app.Activity
@@ -7,6 +8,7 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -58,6 +60,8 @@ import com.hari.androidtvremote.ui.app.getDefaultRemoteShortcutApps
 import com.hari.androidtvremote.utils.Constant
 import com.hari.androidtvremote.androidLib.remote.Remotemessage
 import com.hari.androidtvremote.ui.app.toggleNumberPad
+import com.hari.androidtvremote.magic.MagicMotionMapper
+import com.hari.androidtvremote.magic.MagicControlMode
 
 
 
@@ -134,6 +138,33 @@ fun AppNavGraph(
         )
     }
     var activePadMode by rememberSaveable { mutableStateOf(defaultPadMode) }
+    var magicModeEnabled by rememberSaveable { mutableStateOf(false) }
+    var magicControlMode by rememberSaveable {
+        mutableStateOf(
+            prefs.getString(Constant.PREF_MAGIC_CONTROL_MODE, MagicControlMode.D_PAD.name)
+                ?.let { value -> MagicControlMode.entries.firstOrNull { it.name == value } }
+                ?: MagicControlMode.D_PAD
+        )
+    }
+    var magicSensitivity by rememberSaveable {
+        mutableFloatStateOf(
+            prefs.getFloat(
+                Constant.PREF_MAGIC_SENSITIVITY,
+                MagicMotionMapper.DEFAULT_SENSITIVITY
+            ).coerceIn(MagicMotionMapper.MIN_SENSITIVITY, MagicMotionMapper.MAX_SENSITIVITY)
+        )
+    }
+    var magicDeadZone by rememberSaveable {
+        mutableFloatStateOf(
+            prefs.getFloat(
+                Constant.PREF_MAGIC_DEAD_ZONE,
+                MagicMotionMapper.DEFAULT_DEAD_ZONE_DEGREES
+            ).coerceIn(
+                MagicMotionMapper.MIN_DEAD_ZONE_DEGREES,
+                MagicMotionMapper.MAX_DEAD_ZONE_DEGREES
+            )
+        )
+    }
     var autoReconnectEnabled by rememberSaveable {
         mutableStateOf(prefs.getBoolean(Constant.PREF_AUTO_RECONNECT, true))
     }
@@ -184,6 +215,15 @@ fun AppNavGraph(
 
     LaunchedEffect(defaultPadMode) {
         prefs.edit { putString(Constant.PREF_DEFAULT_PAD_MODE, defaultPadMode.name) }
+    }
+    LaunchedEffect(magicSensitivity) {
+        prefs.edit { putFloat(Constant.PREF_MAGIC_SENSITIVITY, magicSensitivity) }
+    }
+    LaunchedEffect(magicDeadZone) {
+        prefs.edit { putFloat(Constant.PREF_MAGIC_DEAD_ZONE, magicDeadZone) }
+    }
+    LaunchedEffect(magicControlMode) {
+        prefs.edit { putString(Constant.PREF_MAGIC_CONTROL_MODE, magicControlMode.name) }
     }
     LaunchedEffect(autoReconnectEnabled) {
         prefs.edit { putBoolean(Constant.PREF_AUTO_RECONNECT, autoReconnectEnabled) }
@@ -279,6 +319,10 @@ fun AppNavGraph(
             HomeScreen(
                 currentTab = currentTab,
                 activePadMode = activePadMode,
+                magicModeEnabled = magicModeEnabled,
+                magicControlMode = magicControlMode,
+                magicSensitivity = magicSensitivity,
+                magicDeadZone = magicDeadZone,
                 sessionState = sessionState,
                 hapticsEnabled = hapticsEnabled,
                 defaultPadMode = defaultPadMode,
@@ -290,6 +334,7 @@ fun AppNavGraph(
                 onCyclePadMode = {
                     activePadMode = activePadMode.toggleNumberPad(defaultPadMode)
                 },
+                onMagicModeChange = { magicModeEnabled = it },
                 onOpenDiscovery = {
                     if (navController.currentDestination?.route != Screen.Discovery.route) {
                         navController.navigate(Screen.Discovery.route) {
@@ -305,6 +350,10 @@ fun AppNavGraph(
                 },
                 onQuickApp = tvRemoteViewModel::launchQuickApp,
                 onRemoteKey = tvRemoteViewModel::sendKey,
+                onVirtualCursorMove = tvRemoteViewModel::moveVirtualCursor,
+                onVirtualCursorConnect = tvRemoteViewModel::connectVirtualCursor,
+                onVirtualCursorDisconnect = tvRemoteViewModel::disconnectVirtualCursor,
+                onVirtualCursorClick = tvRemoteViewModel::clickVirtualCursor,
                 onClearStatus = tvRemoteViewModel::clearStatus,
                 onVolumeChanged = tvRemoteViewModel::setVolume,
                 onVolumeUp = tvRemoteViewModel::volumeUp,
@@ -377,6 +426,15 @@ fun AppNavGraph(
         composable(Screen.RemoteControls.route) {
             RemoteControlSettingsScreen(
                 defaultPadMode = defaultPadMode,
+                magicSensitivity = magicSensitivity,
+                onMagicSensitivityChange = { magicSensitivity = it },
+                magicDeadZone = magicDeadZone,
+                onMagicDeadZoneChange = { magicDeadZone = it },
+                magicControlMode = magicControlMode,
+                supportsVirtualCursor = sessionState.supportsVirtualCursor,
+                onMagicControlModeChange = {
+                    magicControlMode = it
+                },
                 hapticsEnabled = hapticsEnabled,
                 keepScreenAwake = keepScreenAwake,
                 remoteShelfMode = remoteShelfMode,

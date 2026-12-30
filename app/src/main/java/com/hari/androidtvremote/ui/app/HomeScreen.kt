@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: wires MAGIC controls into the remote screen.
 package com.hari.androidtvremote.ui.app
 
 import android.content.ActivityNotFoundException
@@ -65,6 +66,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hari.androidtvremote.androidLib.remote.Remotemessage
+import com.hari.androidtvremote.magic.MagicControlMode
 import kotlinx.coroutines.launch
 
 // Outline icons for unselected state — ReadYou uses outlined/filled toggle
@@ -86,17 +88,26 @@ fun HomeScreen(
     currentTab: HomeTab,
     activePadMode: RemotePadMode,
     defaultPadMode: RemotePadMode,
+    magicModeEnabled: Boolean,
+    magicControlMode: MagicControlMode,
+    magicSensitivity: Float,
+    magicDeadZone: Float,
     sessionState: TvRemoteUiState,
     hapticsEnabled: Boolean,
     remoteShelfMode: RemoteShelfMode,
     remoteApps: List<RemoteShortcutApp>,
     onTabSelected: (HomeTab) -> Unit,
     onCyclePadMode: () -> Unit,
+    onMagicModeChange: (Boolean) -> Unit,
     onOpenDiscovery: () -> Unit,
     onOpenSettings: () -> Unit,
     onPower: () -> Unit,
     onQuickApp: (String) -> Unit,
     onRemoteKey: (Remotemessage.RemoteKeyCode) -> Unit,
+    onVirtualCursorMove: (Float, Float) -> Unit,
+    onVirtualCursorConnect: () -> Unit,
+    onVirtualCursorDisconnect: () -> Unit,
+    onVirtualCursorClick: () -> Unit,
     onVolumeChanged: (Float) -> Unit,
     onVolumeUp: () -> Unit,
     onVolumeDown: () -> Unit,
@@ -268,12 +279,22 @@ fun HomeScreen(
                          modifier = Modifier.padding(innerPadding),
                          activePadMode = activePadMode,
                          defaultPadMode = defaultPadMode,
+                         magicModeEnabled = magicModeEnabled,
+                         magicControlMode = magicControlMode,
+                         magicSensitivity = magicSensitivity,
+                         magicDeadZone = magicDeadZone,
+                         supportsVirtualCursor = sessionState.supportsVirtualCursor,
                          sessionState = sessionState,
                          remoteShelfMode = remoteShelfMode,
                          quickApps = remoteApps,
                          hapticsEnabled = hapticsEnabled,
                          onRequireConnection = onOpenDiscovery,
                          onCyclePadMode = onCyclePadMode,
+                         onMagicModeChange = onMagicModeChange,
+                         onVirtualCursorMove = onVirtualCursorMove,
+                         onVirtualCursorConnect = onVirtualCursorConnect,
+                         onVirtualCursorDisconnect = onVirtualCursorDisconnect,
+                         onVirtualCursorClick = onVirtualCursorClick,
                          onQuickApp = onQuickApp,
                          onRemoteKey = onRemoteKey,
                          onVolumeUp = onVolumeUp,

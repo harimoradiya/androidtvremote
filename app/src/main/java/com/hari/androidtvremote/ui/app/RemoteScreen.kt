@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: adds lifecycle-bound D-pad and virtual-cursor MAGIC controls.
 package com.hari.androidtvremote.ui.app
 
 import android.Manifest
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
@@ -76,17 +78,25 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,6 +123,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.hari.androidtvremote.androidLib.remote.Remotemessage
+import com.hari.androidtvremote.magic.AndroidRotationVectorSource
+import com.hari.androidtvremote.magic.MagicControlMode
+import com.hari.androidtvremote.magic.MagicDirection
+import com.hari.androidtvremote.magic.MagicMotionController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -133,12 +147,22 @@ fun RemoteScreen(
     modifier: Modifier = Modifier,
     activePadMode: RemotePadMode,
     defaultPadMode: RemotePadMode,
+    magicModeEnabled: Boolean,
+    magicControlMode: MagicControlMode,
+    magicSensitivity: Float,
+    magicDeadZone: Float,
+    supportsVirtualCursor: Boolean,
     sessionState: TvRemoteUiState,
     remoteShelfMode: RemoteShelfMode,
     quickApps: List<RemoteShortcutApp>,
     hapticsEnabled: Boolean,
     onRequireConnection: () -> Unit,
     onCyclePadMode: () -> Unit,
+    onMagicModeChange: (Boolean) -> Unit,
+    onVirtualCursorMove: (Float, Float) -> Unit,
+    onVirtualCursorConnect: () -> Unit,
+    onVirtualCursorDisconnect: () -> Unit,
+    onVirtualCursorClick: () -> Unit,
     onQuickApp: (String) -> Unit,
     onRemoteKey: (Remotemessage.RemoteKeyCode) -> Unit,
     onVolumeUp: () -> Unit,
@@ -200,6 +224,89 @@ fun RemoteScreen(
     }
 
     val isConnected = sessionState.connectedDevice != null
+    val latestOnRemoteKey = rememberUpdatedState(onRemoteKey)
+    val latestOnVirtualCursorMove = rememberUpdatedState(onVirtualCursorMove)
+    val latestOnVirtualCursorConnect = rememberUpdatedState(onVirtualCursorConnect)
+    val latestOnVirtualCursorDisconnect = rememberUpdatedState(onVirtualCursorDisconnect)
+    val magicController = remember(context) {
+        MagicMotionController(
+            sensorSource = AndroidRotationVectorSource(context),
+            sensitivity = magicSensitivity,
+            deadZoneDegrees = magicDeadZone,
+            controlMode = magicControlMode,
+            onCursorMotion = { motion ->
+                latestOnVirtualCursorMove.value(motion.dx, motion.dy)
+            },
+            onDirection = { direction ->
+                val keyCode = when (direction) {
+                    MagicDirection.UP -> Remotemessage.RemoteKeyCode.KEYCODE_DPAD_UP
+                    MagicDirection.DOWN -> Remotemessage.RemoteKeyCode.KEYCODE_DPAD_DOWN
+                    MagicDirection.LEFT -> Remotemessage.RemoteKeyCode.KEYCODE_DPAD_LEFT
+                    MagicDirection.RIGHT -> Remotemessage.RemoteKeyCode.KEYCODE_DPAD_RIGHT
+                }
+                latestOnRemoteKey.value(keyCode)
+            }
+        )
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val shouldListenForMagic = rememberUpdatedState(
+        magicModeEnabled &&
+                isConnected &&
+                (magicControlMode == MagicControlMode.D_PAD || supportsVirtualCursor)
+    )
+    val currentMagicSensitivity = rememberUpdatedState(magicSensitivity)
+    val currentMagicDeadZone = rememberUpdatedState(magicDeadZone)
+    val currentMagicControlMode = rememberUpdatedState(magicControlMode)
+    var isMagicListening by remember { mutableStateOf(false) }
+    var virtualCursorConnectionRequested by remember { mutableStateOf(false) }
+
+    fun updateSensorRegistration() {
+        magicController.setSensitivity(currentMagicSensitivity.value)
+        magicController.setDeadZone(currentMagicDeadZone.value)
+        magicController.setControlMode(currentMagicControlMode.value)
+        val shouldListen =
+            shouldListenForMagic.value &&
+                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        if (shouldListen) {
+            isMagicListening = magicController.start()
+            if (
+                isMagicListening &&
+                currentMagicControlMode.value == MagicControlMode.VIRTUAL_CURSOR &&
+                !virtualCursorConnectionRequested
+            ) {
+                latestOnVirtualCursorConnect.value()
+                virtualCursorConnectionRequested = true
+            } else if (
+                currentMagicControlMode.value != MagicControlMode.VIRTUAL_CURSOR &&
+                virtualCursorConnectionRequested
+            ) {
+                latestOnVirtualCursorDisconnect.value()
+                virtualCursorConnectionRequested = false
+            }
+        } else {
+            magicController.stop()
+            if (
+                virtualCursorConnectionRequested
+            ) {
+                latestOnVirtualCursorDisconnect.value()
+                virtualCursorConnectionRequested = false
+            }
+            isMagicListening = false
+        }
+    }
+
+    SideEffect { updateSensorRegistration() }
+    DisposableEffect(magicController, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, _ -> updateSensorRegistration() }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        updateSensorRegistration()
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            magicController.stop()
+            if (virtualCursorConnectionRequested) latestOnVirtualCursorDisconnect.value()
+        }
+    }
+    val isMagicSensorAvailable = magicController.isAvailable
     val mediaActions = remember(onRemoteKey) {
         listOf(
             RemoteMediaAction(
@@ -322,6 +429,16 @@ fun RemoteScreen(
                             stageHeight = padStageHeight,
                             isConnected = isConnected,
                             hapticsEnabled = hapticsEnabled,
+                            magicModeEnabled = magicModeEnabled,
+                            magicControlMode = magicControlMode,
+                            isMagicSensorAvailable = isMagicSensorAvailable,
+                            supportsVirtualCursor = supportsVirtualCursor,
+                            isMagicListening = isMagicListening,
+                            onMagicModeChange = onMagicModeChange,
+                            onVirtualCursorConnect = onVirtualCursorConnect,
+                            onVirtualCursorDisconnect = onVirtualCursorDisconnect,
+                            onVirtualCursorClick = onVirtualCursorClick,
+                            onCalibrateMagic = magicController::calibrate,
                             onAction = onRemoteKey
                         )
 //                        RemotePageIndicator(
@@ -457,43 +574,141 @@ private fun RemotePadStage(
     stageHeight: Dp,
     isConnected: Boolean,
     hapticsEnabled: Boolean,
+    magicModeEnabled: Boolean,
+    magicControlMode: MagicControlMode,
+    isMagicSensorAvailable: Boolean,
+    supportsVirtualCursor: Boolean,
+    isMagicListening: Boolean,
+    onMagicModeChange: (Boolean) -> Unit,
+    onVirtualCursorConnect: () -> Unit,
+    onVirtualCursorDisconnect: () -> Unit,
+    onVirtualCursorClick: () -> Unit,
+    onCalibrateMagic: () -> Unit,
     onAction: (Remotemessage.RemoteKeyCode) -> Unit,
 ) {
     val view = androidx.compose.ui.platform.LocalView.current
-    BoxWithConstraints(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(stageHeight),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val basePadSize = minOf(maxWidth, stageHeight)
-        val widePadWidth = minOf(maxWidth, (basePadSize * 1.08f).coerceAtLeast(basePadSize))
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            val basePadSize = minOf(maxWidth, maxHeight)
+            val widePadWidth = minOf(maxWidth, (basePadSize * 1.08f).coerceAtLeast(basePadSize))
 
-        AnimatedContent(targetState = activePadMode, label = "remotePad") { mode ->
-            when (mode) {
-                RemotePadMode.DPad -> GoogleTvDPad(
-                    size = basePadSize,
-                    hapticsEnabled = hapticsEnabled,
-                    onAction = onAction
-                )
+            AnimatedContent(targetState = activePadMode, label = "remotePad") { mode ->
+                when (mode) {
+                    RemotePadMode.DPad -> GoogleTvDPad(
+                        size = basePadSize,
+                        hapticsEnabled = hapticsEnabled,
+                        onAction = onAction
+                    )
 
-                RemotePadMode.Touchpad -> TouchpadPanel(
-                    width = widePadWidth,
-                    height = basePadSize,
-                    isConnected = isConnected,
-                    hapticsEnabled = hapticsEnabled,
-                    onAction = onAction
-                )
+                    RemotePadMode.Touchpad -> TouchpadPanel(
+                        width = widePadWidth,
+                        height = basePadSize,
+                        isConnected = isConnected,
+                        hapticsEnabled = hapticsEnabled,
+                        onAction = onAction
+                    )
 
-                RemotePadMode.NumberPad -> NumberPadPanel(
-                    width = widePadWidth,
-                    onAction = { key ->
-                        if (hapticsEnabled) {
-                            view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                    RemotePadMode.NumberPad -> NumberPadPanel(
+                        width = widePadWidth,
+                        onAction = { key ->
+                            if (hapticsEnabled) {
+                                view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+                            }
+                            onAction(key)
                         }
-                        onAction(key)
-                    }
+                    )
+                }
+            }
+        }
+        MagicModeControls(
+            enabled = magicModeEnabled,
+            controlMode = magicControlMode,
+            sensorAvailable = isMagicSensorAvailable,
+            supportsVirtualCursor = supportsVirtualCursor,
+            listening = isMagicListening,
+            connected = isConnected,
+            onEnabledChange = onMagicModeChange,
+            onVirtualCursorClick = onVirtualCursorClick,
+            onCalibrate = onCalibrateMagic
+        )
+    }
+}
+
+@Composable
+private fun MagicModeControls(
+    enabled: Boolean,
+    controlMode: MagicControlMode,
+    sensorAvailable: Boolean,
+    supportsVirtualCursor: Boolean,
+    listening: Boolean,
+    connected: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    onVirtualCursorClick: () -> Unit,
+    onCalibrate: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "MAGIC direction mode",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                Text(
+                    text = when {
+                        !sensorAvailable -> "This device has no supported rotation sensor"
+                        !connected -> "Connect to a TV to use motion navigation"
+                        controlMode == MagicControlMode.VIRTUAL_CURSOR && !supportsVirtualCursor ->
+                            "This TV connection does not support cursor movement"
+                        controlMode == MagicControlMode.VIRTUAL_CURSOR && listening ->
+                            "Aim the phone to move the TV pointer"
+                        enabled && listening -> "Tilt to send D-pad directions"
+                        else -> "Uses D-pad navigation, not a cursor"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onEnabledChange,
+                enabled = enabled ||
+                        (sensorAvailable &&
+                                (controlMode == MagicControlMode.D_PAD || supportsVirtualCursor))
+            )
+        }
+        if (enabled && sensorAvailable && connected) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+            ) {
+                OutlinedButton(
+                    onClick = onCalibrate,
+                    enabled = listening,
+                ) {
+                    Text("Calibrate neutral position")
+                }
+                if (controlMode == MagicControlMode.VIRTUAL_CURSOR && supportsVirtualCursor) {
+                    OutlinedButton(
+                        onClick = onVirtualCursorClick,
+                        enabled = listening
+                    ) {
+                        Text("Select")
+                    }
+                }
             }
         }
     }

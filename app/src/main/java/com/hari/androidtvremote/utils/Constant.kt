@@ -1,3 +1,4 @@
+// Modified in the anonymousik/androidtvremote-magicmod fork: adds MAGIC sensitivity preference.
 package com.hari.androidtvremote.utils
 
 import androidx.compose.runtime.mutableStateOf
@@ -10,6 +11,9 @@ object Constant {
     const val PREF_DEFAULT_PAD_MODE = "default_pad_mode"
     const val PREF_DYNAMIC_COLOR = "dynamic_color"
     const val PREF_HAPTICS = "haptics"
+    const val PREF_MAGIC_SENSITIVITY = "magic_sensitivity"
+    const val PREF_MAGIC_DEAD_ZONE = "magic_dead_zone"
+    const val PREF_MAGIC_CONTROL_MODE = "magic_control_mode"
     const val PREF_KEEP_SCREEN_AWAKE = "keep_screen_awake"
     const val PREF_MANUAL_DISCONNECT = "manual_disconnect"
     const val PREF_SMART_SUGGESTIONS = "smart_suggestions"

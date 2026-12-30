@@ -2,6 +2,15 @@
 
 All notable changes to the **TV Remote for Android TV** project will be documented in this file.
 
+## [Unreleased] - 2026-12-30
+
+### Added
+- **MAGIC motion modes (anonymousik fork)**: Added local rotation-vector mapping to rate-limited D-pad commands and ConnectSDK virtual-cursor movement when the active device advertises mouse control, with calibration, adjustable sensitivity, and dead zone.
+- **MAGIC technical documentation and tests**: Documented sensor/protocol/lifecycle limitations and added unit coverage for direction mapping, smoothing, sensitivity, rate limiting, sensor absence, listener cleanup, and ConnectSDK cursor-channel teardown.
+
+### Changed
+- **Fork documentation**: Clarified upstream attribution, fork-specific changes, privacy, build setup, and the lack of pointer/mouse protocol support. Upstream changelog history is retained.
+
 ## [1.4.0] - 2026-06-25
 
 ### Added
