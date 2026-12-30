@@ -84,7 +84,7 @@ class MagicMotionMapperTest {
 
     @Test
     fun controllerRoutesVirtualCursorModeToCursorCallback() {
-        val source = FakeOrientationSource(available = true)
+        val source = FakeOrientationSource(isAvailable = true)
         var cursorMotion: CursorMotion? = null
         var dpadCommand: MagicDirection? = null
         val controller = MagicMotionController(
@@ -115,13 +115,13 @@ class MagicMotionMapperTest {
 
     @Test
     fun noSensorAndStopReleaseSensorListener() {
-        val missingSensor = FakeOrientationSource(available = false)
+        val missingSensor = FakeOrientationSource(isAvailable = false)
         val unavailableController = MagicMotionController(missingSensor) {}
         assertFalse(unavailableController.start())
         assertFalse(unavailableController.isListening)
         assertEquals(0, missingSensor.startCount)
 
-        val source = FakeOrientationSource(available = true)
+        val source = FakeOrientationSource(isAvailable = true)
         val controller = MagicMotionController(source) {}
         assertTrue(controller.start())
         assertTrue(controller.isListening)
