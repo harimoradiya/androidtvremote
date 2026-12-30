@@ -26,16 +26,25 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Set up Android SDK 36
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      - name: Install Android SDK 36 components
+      - name: Prepare Android SDK 36
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          test -n "$ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+          if ! test -d "$ANDROID_HOME/platforms/android-36"; then
+            yes | sdkmanager --licenses >/dev/null
+            sdkmanager "platforms;android-36"
+          fi
+          if ! test -d "$ANDROID_HOME/build-tools/36.0.0"; then
+            yes | sdkmanager --licenses >/dev/null
+            sdkmanager "build-tools;36.0.0"
+          fi
+          if ! test -d "$ANDROID_HOME/platform-tools"; then
+            yes | sdkmanager --licenses >/dev/null
+            sdkmanager "platform-tools"
+          fi
           test -d "$ANDROID_HOME/platforms/android-36"
           test -d "$ANDROID_HOME/build-tools/36.0.0"
           test -d "$ANDROID_HOME/platform-tools"
