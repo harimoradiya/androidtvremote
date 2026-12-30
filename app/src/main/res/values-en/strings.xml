@@ -9,7 +9,7 @@
     <string name="magic_dpad">D-pad directions</string>
     <string name="magic_dpad_desc">Sends standard Android TV directional key commands</string>
     <string name="magic_cursor">Virtual cursor</string>
-    <string name="magic_cursor_available">Moves and selects with the TV&apos;s advertised mouse-control capability</string>
+    <string name="magic_cursor_available">Moves and selects with the TV\\'s advertised mouse-control capability</string>
     <string name="magic_cursor_unavailable">Unavailable: the current TV connection does not advertise mouse control</string>
     <string name="motion_mapping">Motion mapping</string>
     <string name="motion_mapping_desc">Smooths motion and filters small accidental movements</string>
