@@ -12,6 +12,8 @@ MAGIC is an optional motion-navigation mode added by the anonymousik fork. The n
 
 Sensitivity (0.5–2.0) and dead zone (2–10 degrees) are stored in the app's existing private preferences. Sensor readings are processed on-device; only mapped key commands or supported mouse deltas/clicks go to the TV. Raw sensor readings are never sent. No sensor permission or new third-party dependency is required.
 
+This local processing statement applies to the MAGIC sensor samples, not all app telemetry. The inherited app includes Firebase Analytics (screen views, connection outcomes, device names/error text, and cast-media type/outcome) and release Crashlytics logging. Firebase behavior depends on the app's Firebase project configuration; no production Firebase configuration is included in this repository.
+
 ## Lifecycle and safety
 
 The Compose remote screen observes its lifecycle and only registers the listener when MAGIC is enabled, a TV is connected, and the screen is at least `STARTED`. The listener is unregistered on disable, disconnection, screen stop, and disposal. `VirtualCursorChannel` retains the exact advertised `MouseControl` used to open the cursor channel and closes it on those same transitions, before device teardown, on capability loss, and when the ViewModel is cleared. ConnectSDK calls are invoked in order rather than queued as independent IO jobs. Starting again establishes a fresh neutral position, preventing background movement from producing commands on return. If the connection is lost during a sample, the normal ViewModel connection guard remains responsible for rejecting the key action and presenting the existing discovery flow.

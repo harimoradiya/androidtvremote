@@ -123,6 +123,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.hari.androidtvremote.androidLib.remote.Remotemessage
+import com.hari.androidtvremote.R
+import androidx.compose.ui.res.stringResource
 import com.hari.androidtvremote.magic.AndroidRotationVectorSource
 import com.hari.androidtvremote.magic.MagicControlMode
 import com.hari.androidtvremote.magic.MagicDirection
@@ -663,20 +665,20 @@ private fun MagicModeControls(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "MAGIC direction mode",
+                    text = stringResource(R.string.magic_output),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = when {
-                        !sensorAvailable -> "This device has no supported rotation sensor"
-                        !connected -> "Connect to a TV to use motion navigation"
+                        !sensorAvailable -> stringResource(R.string.magic_sensor_unavailable)
+                        !connected -> stringResource(R.string.magic_disconnected)
                         controlMode == MagicControlMode.VIRTUAL_CURSOR && !supportsVirtualCursor ->
-                            "This TV connection does not support cursor movement"
+                            stringResource(R.string.magic_cursor_unavailable)
                         controlMode == MagicControlMode.VIRTUAL_CURSOR && listening ->
-                            "Aim the phone to move the TV pointer"
-                        enabled && listening -> "Tilt to send D-pad directions"
-                        else -> "Uses D-pad navigation, not a cursor"
+                            stringResource(R.string.magic_cursor_selected)
+                        enabled && listening -> stringResource(R.string.magic_dpad_desc)
+                        else -> stringResource(R.string.magic_dpad_desc)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -699,14 +701,14 @@ private fun MagicModeControls(
                     onClick = onCalibrate,
                     enabled = listening,
                 ) {
-                    Text("Calibrate neutral position")
+                    Text(stringResource(R.string.magic_calibrate))
                 }
                 if (controlMode == MagicControlMode.VIRTUAL_CURSOR && supportsVirtualCursor) {
                     OutlinedButton(
                         onClick = onVirtualCursorClick,
                         enabled = listening
                     ) {
-                        Text("Select")
+                        Text(stringResource(R.string.magic_select))
                     }
                 }
             }
@@ -1267,7 +1269,7 @@ private fun RemoteSwitcherBubble(
         ) {
             Icon(
                 imageVector = targetMode.icon,
-                contentDescription = "Switch to ${targetMode.label}",
+                contentDescription = stringResource(R.string.switch_to_format, stringResource(targetMode.labelRes)),
                 modifier = Modifier.size(iconSize)
             )
         }

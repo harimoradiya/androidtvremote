@@ -83,7 +83,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.hari.androidtvremote.R
 import kotlinx.coroutines.delay
 
 
@@ -142,17 +144,17 @@ fun DeviceDiscoveryScreen(
                     ),
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
                     },
                     actions = {
                         IconButton(onClick = onRefresh) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
+                            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
                         }
                     },
                     title = {
                         Column {
-                            Text("Discover", style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(R.string.discover), style = MaterialTheme.typography.headlineSmall)
                         }
                     }
                 )
@@ -241,16 +243,16 @@ fun DeviceDiscoveryScreen(
         AlertDialog(
             onDismissRequest = { disconnectPendingDevice = null },
             icon = { Icon(Icons.Filled.LinkOff, contentDescription = null) },
-            title = { Text("Disconnect?") },
-            text = { Text("Disconnect from ${device.name}?") },
+            title = { Text(stringResource(R.string.disconnect_question)) },
+            text = { Text(stringResource(R.string.disconnect_confirm, device.name)) },
             confirmButton = {
                 Button(onClick = {
                     disconnectPendingDevice = null
                     onDisconnect()
-                }) { Text("Disconnect") }
+                }) { Text(stringResource(R.string.disconnect)) }
             },
             dismissButton = {
-                TextButton(onClick = { disconnectPendingDevice = null }) { Text("Cancel") }
+                TextButton(onClick = { disconnectPendingDevice = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -299,7 +301,7 @@ private fun WifiBanner(ssid: String?, pulseScale: Float) {
             }
             Column {
                 Text(
-                    text = "Scanning network",
+                    text = stringResource(R.string.scanning_network),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -335,13 +337,13 @@ private fun WifiOffBanner() {
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Wi-Fi is off",
+                    text = stringResource(R.string.wifi_off),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
-                    text = "Connect to the same network as your TV",
+                    text = stringResource(R.string.same_network_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                 )
@@ -588,7 +590,7 @@ private fun PairingDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pairing Code") },
+        title = { Text(stringResource(R.string.pairing_code)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (pairingError != null) {
@@ -599,7 +601,7 @@ private fun PairingDialog(
                     )
                 }
                 Text(
-                    "Enter the 6-digit code shown on your TV screen.",
+                    stringResource(R.string.pairing_code_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -611,7 +613,7 @@ private fun PairingDialog(
                             .filter { it.isLetterOrDigit() }
                             .take(6)
                     },
-                    label = { Text("Code") },
+                    label = { Text(stringResource(R.string.code)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     supportingText = { Text("${code.length} / 6") },
@@ -626,11 +628,11 @@ private fun PairingDialog(
                 onClick = { onConfirm(code) },
                 enabled = code.length == 6
             ) {
-                Text("Pair")
+                Text(stringResource(R.string.pair))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

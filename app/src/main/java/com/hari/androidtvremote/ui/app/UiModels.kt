@@ -12,24 +12,26 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.StringRes
+import com.hari.androidtvremote.R
 
-enum class HomeTab(val label: String, val icon: ImageVector) {
-    Remote("Remote", Icons.Filled.Tv),
-    Cast("Cast", Icons.Filled.Cast)
+enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector) {
+    Remote(R.string.home, Icons.Filled.Tv),
+    Cast(R.string.cast, Icons.Filled.Cast)
 }
 
-enum class RemotePadMode(val label: String, val icon: ImageVector) {
-    Touchpad("Touchpad", Icons.Filled.TouchApp),
-    DPad("D-pad", Icons.Filled.GridView),
+enum class RemotePadMode(@StringRes val labelRes: Int, val icon: ImageVector) {
+    Touchpad(R.string.touchpad_mode, Icons.Filled.TouchApp),
+    DPad(R.string.dpad_mode, Icons.Filled.GridView),
     // NumberPad is intentionally disabled and may be reintroduced in a future release.
-    NumberPad("Number", Icons.Filled.Apps)
+    NumberPad(R.string.number_pad_mode, Icons.Filled.Apps)
 }
 
-enum class CastTab(val label: String, val icon: ImageVector) {
-    Photos("Photos", Icons.Filled.PhotoLibrary),
-    Videos("Videos", Icons.Filled.VideoLibrary),
-    Audio("Audio", Icons.Filled.Headphones),
-    Display("Display", Icons.Filled.Cast)
+enum class CastTab(@StringRes val labelRes: Int, val icon: ImageVector) {
+    Photos(R.string.photos, Icons.Filled.PhotoLibrary),
+    Videos(R.string.videos, Icons.Filled.VideoLibrary),
+    Audio(R.string.audio, Icons.Filled.Headphones),
+    Display(R.string.display, Icons.Filled.Cast)
 }
 
 enum class MediaKind(val label: String, val placeholderIcon: ImageVector) {

@@ -77,6 +77,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -86,6 +87,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hari.androidtvremote.magic.MagicControlMode
+import com.hari.androidtvremote.R
 
 @Preview(showBackground = true)
 @Composable
@@ -148,7 +150,7 @@ fun RemoteControlSettingsScreen(
             contentWindowInsets = WindowInsets.safeDrawing,
             topBar = {
                 SettingsTopBar(
-                    title = "Remote Controls",
+                    title = stringResource(R.string.remote_controls),
                     onBack = onBack,
                     scrollBehavior = scrollBehavior
                 )
@@ -161,7 +163,7 @@ fun RemoteControlSettingsScreen(
                     .padding(innerPadding),
             ) {
                 item {
-                    SettingSubtitle(text = "Remote Layout")
+                    SettingSubtitle(text = stringResource(R.string.remote_layout))
                 }
                 item {
                     DefaultPadModeSelector(
@@ -174,18 +176,18 @@ fun RemoteControlSettingsScreen(
                 }
 
                 item {
-                    SettingSubtitle(text = "Remote Controls")
+                    SettingSubtitle(text = stringResource(R.string.remote_controls))
                 }
                 item {
                     SettingItemRow(
-                        title = "MAGIC output",
-                        desc = "Choose how phone movement controls a compatible TV"
+                        title = stringResource(R.string.magic_output),
+                        desc = stringResource(R.string.magic_output_desc)
                     )
                 }
                 item {
                     SettingItemRow(
-                        title = "D-pad directions",
-                        desc = "Sends standard directional key commands",
+                        title = stringResource(R.string.magic_dpad),
+                        desc = stringResource(R.string.magic_dpad_desc),
                         icon = Icons.Filled.GridView,
                         onClick = { onMagicControlModeChange(MagicControlMode.D_PAD) },
                         action = {
@@ -199,11 +201,11 @@ fun RemoteControlSettingsScreen(
                 item {
                     SettingItemRow(
                         enabled = supportsVirtualCursor,
-                        title = "Virtual cursor",
+                        title = stringResource(R.string.magic_cursor),
                         desc = if (supportsVirtualCursor) {
-                            "Moves and selects with the TV's advertised mouse-control capability"
+                            stringResource(R.string.magic_cursor_available)
                         } else {
-                            "Unavailable: the current TV connection does not advertise mouse control"
+                            stringResource(R.string.magic_cursor_unavailable)
                         },
                         icon = Icons.Filled.TouchApp,
                         onClick = {
@@ -226,15 +228,15 @@ fun RemoteControlSettingsScreen(
                 }
                 item {
                     SettingItemRow(
-                        title = "Motion mapping",
-                        desc = "Smooths motion and filters small accidental movements",
+                        title = stringResource(R.string.motion_mapping),
+                        desc = stringResource(R.string.motion_mapping_desc),
                         icon = Icons.Filled.GridView
                     )
                 }
                 item {
                     Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                         Text(
-                            text = "Sensitivity: ${(magicSensitivity * 100).roundToInt()}%",
+                            text = stringResource(R.string.sensitivity_format, (magicSensitivity * 100).roundToInt()),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -249,7 +251,7 @@ fun RemoteControlSettingsScreen(
                 item {
                     Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                         Text(
-                            text = "Dead zone: ${magicDeadZone.roundToInt()}°",
+                            text = stringResource(R.string.dead_zone_format, magicDeadZone.roundToInt()),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -263,8 +265,8 @@ fun RemoteControlSettingsScreen(
                 }
                 item {
                     SettingItemRow(
-                        title = "Haptic feedback",
-                        desc = "Vibrate on button presses",
+                        title = stringResource(R.string.haptic_feedback),
+                        desc = stringResource(R.string.haptic_feedback_desc),
                         icon = Icons.Filled.TouchApp,
                         onClick = { onHapticsChange(!hapticsEnabled) },
                         action = {
@@ -277,8 +279,8 @@ fun RemoteControlSettingsScreen(
                 }
                 item {
                     SettingItemRow(
-                        title = "Keep screen awake",
-                        desc = "Prevent sleep while using the remote",
+                        title = stringResource(R.string.keep_screen_awake),
+                        desc = stringResource(R.string.keep_screen_awake_desc),
                         icon = Icons.Filled.Tv,
                         onClick = { onKeepScreenAwakeChange(!keepScreenAwake) },
                         action = {
@@ -291,8 +293,8 @@ fun RemoteControlSettingsScreen(
                 }
                 item {
                     SettingItemRow(
-                        title = "Top strip",
-                        desc = remoteShelfMode.description,
+                        title = stringResource(R.string.top_strip),
+                        desc = stringResource(remoteShelfMode.descriptionRes),
                         icon = Icons.Filled.Apps,
                     )
                 }
@@ -300,20 +302,20 @@ fun RemoteControlSettingsScreen(
                     ThemeChipRow(
                         options = RemoteShelfMode.entries,
                         selected = remoteShelfMode,
-                        labelOf = { it.label },
+                        labelOf = { stringResource(it.labelRes) },
                         onSelect = onRemoteShelfModeChange
                     )
                 }
                 item {
-                    SettingSubtitle(text = "Manage Applications")
+                    SettingSubtitle(text = stringResource(R.string.manage_applications))
                 }
                 item {
                     SettingItemRow(
-                        title = "Quick-launch order",
+                        title = stringResource(R.string.quick_launch_order),
                         desc = if (remoteShelfMode == RemoteShelfMode.Applications) {
-                            "Drag and arrange the app positions shown on the remote"
+                            stringResource(R.string.quick_launch_order_desc)
                         } else {
-                            "Set the app order now for when you use the Applications strip"
+                            stringResource(R.string.quick_launch_order_desc_future)
                         },
                         icon = Icons.Filled.Apps,
                         onClick = onOpenQuickLaunchOrder
@@ -321,16 +323,16 @@ fun RemoteControlSettingsScreen(
                 }
                 item {
                     SettingItemRow(
-                        title = "Custom shortcuts",
-                        desc = "Add, edit, or delete your own app shortcuts",
+                        title = stringResource(R.string.custom_shortcuts),
+                        desc = stringResource(R.string.custom_shortcuts_desc),
                         icon = Icons.Filled.AddCircle,
                         onClick = onOpenManageShortcuts
                     )
                 }
                 item {
                     SettingItemRow(
-                        title = "Customize layout",
-                        desc = "Rearrange controls and change rockers",
+                        title = stringResource(R.string.customize_layout),
+                        desc = stringResource(R.string.customize_layout_desc),
                         icon = Icons.Filled.Dashboard,
                         onClick = onOpenCustomizeLayout
                     )
@@ -390,7 +392,7 @@ private fun DefaultPadModeSelector(
                         contentDescription = null
                     )
                     Text(
-                        text = mode.label,
+                        text = stringResource(mode.labelRes),
                         modifier = Modifier.padding(start = 10.dp)
                     )
                 }

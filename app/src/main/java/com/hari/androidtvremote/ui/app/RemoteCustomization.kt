@@ -1,26 +1,28 @@
 package com.hari.androidtvremote.ui.app
 
 import androidx.compose.ui.graphics.Color
+import androidx.annotation.StringRes
+import com.hari.androidtvremote.R
 
 enum class RemoteShelfMode(
     val storageValue: String,
-    val label: String,
-    val description: String
+    @StringRes val labelRes: Int,
+    @StringRes val descriptionRes: Int
 ) {
     Applications(
         storageValue = "applications",
-        label = "Applications",
-        description = "Show quick-launch apps above the remote"
+        labelRes = R.string.applications,
+        descriptionRes = R.string.top_strip_applications_desc
     ),
     MediaButtons(
         storageValue = "media",
-        label = "Media buttons",
-        description = "Show playback controls above the remote"
+        labelRes = R.string.media_buttons,
+        descriptionRes = R.string.top_strip_media_desc
     ),
     None(
         storageValue = "none",
-        label = "None",
-        description = "Hide the top strip on the remote"
+        labelRes = R.string.none,
+        descriptionRes = R.string.top_strip_none_desc
     );
 
     companion object {

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Niezależny fork pilota Android TV z udokumentowanym, czujnikowym trybem MAGIC D-pad.">
+  <title>Android TV Remote · przewodnik trybu MAGIC</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Strona główna projektu Android TV Remote">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>PILOT<span class="brand-light"> / MAGIC</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Główna nawigacja">
+      <a href="#controls">Sterowanie</a>
+      <a href="#guide">Pierwsze uruchomienie</a>
+      <a href="#changelog">Zmiany</a>
+      <a href="#faq">FAQ</a>
+      <a href="#release">Pobieranie</a>
+      <a href="en.html" hreflang="en" lang="en">English</a>
+    </nav>
+    <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false" aria-label="Przełącz na jasny motyw">
+      <span aria-hidden="true">◐</span><span class="theme-label">Motyw</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="hero section-shell" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> Niezależny towarzysz Android · Apache 2.0</p>
+        <h1 id="hero-title">Twój telefon.<br><span>Bardziej naturalny</span><br>sposób nawigacji.</h1>
+        <p class="hero-lede">Fork Android TV Remote projektu Hari Moradiya z opcjonalnym sterowaniem ruchem telefonu. To aplikacja Android, a nie pilot działający w przeglądarce.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#guide">Przewodnik instalacji <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="https://github.com/anonymousik/androidtvremote-magicmod">Kod źródłowy <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="honest-note"><strong>Brak zweryfikowanego APK.</strong> Poniższy status nie wymyśla wersji ani wydania.</p>
+      </div>
+      <div class="hero-art" aria-label="Ilustracja mapowania ruchu telefonu na kierunki nawigacji">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="phone-card">
+          <div class="phone-top"><span>TRYB MAGIC</span><span class="phone-live"><i></i> GOTOWE</span></div>
+          <div class="phone-center"><div class="phone-ring"><span class="phone-arrow" aria-hidden="true">↗</span></div></div>
+          <div class="phone-foot"><span>POŁOŻENIE NEUTRALNE</span><b>SKALIBROWANE</b></div>
+        </div>
+        <span class="float-chip chip-left"><b>01</b> CZUJNIK</span>
+        <span class="float-chip chip-right"><b>02</b> MAPOWANIE</span>
+        <span class="float-chip chip-bottom"><b>03</b> D-PAD</span>
+      </div>
+      <div class="hero-meta">
+        <span>UPSTREAM <a href="https://github.com/harimoradiya/androidtvremote">harimoradiya/androidtvremote ↗</a></span>
+        <span>TEN FORK <a href="https://github.com/anonymousik/androidtvremote-magicmod">anonymousik/androidtvremote-magicmod ↗</a></span>
+        <span>BRAK POWIĄZANIA Z LG</span>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="controls" aria-labelledby="controls-title">
+      <div class="section-heading">
+        <p class="eyebrow">Dwie ścieżki wyjścia · Jedno jasne ograniczenie</p>
+        <h2 id="controls-title">Ruch pozostaje lokalny.<br><span>Polecenia TV są rzeczywiste.</span></h2>
+        <p>Aplikacja zamienia zmiany orientacji telefonu wyłącznie w polecenia obsługiwane przez protokół lub faktyczne urządzenie. Android TV Remote Protocol nie ma komunikatu względnego ruchu kursora.</p>
+      </div>
+      <div class="tab-list" role="tablist" aria-label="Tryby wyjścia MAGIC">
+        <button class="mode-tab" id="tab-dpad" role="tab" aria-selected="true" aria-controls="panel-dpad" tabindex="0">D-pad <span>DOSTĘPNY</span></button>
+        <button class="mode-tab" id="tab-cursor" role="tab" aria-selected="false" aria-controls="panel-cursor" tabindex="-1">Wirtualny kursor <span>ZALEŻNY OD MOŻLIWOŚCI</span></button>
+      </div>
+      <div class="mode-panel" id="panel-dpad" role="tabpanel" aria-labelledby="tab-dpad" tabindex="0">
+        <div class="mode-index">01 / ISTNIEJĄCY PROTOKÓŁ</div>
+        <div><h3>Przechyl telefon, aby nawigować.</h3><p>MAGIC mapuje orientację na istniejącą ścieżkę Android TV <code>RemoteKeyInject</code>. Kalibracja, czułość, strefa martwa, wygładzanie i limit częstotliwości ograniczają przypadkowe polecenia.</p></div>
+        <div class="mode-foot"><span class="pill pill-green">Działa przez istniejącą ścieżkę Android TV</span><span>Nie wysyła ruchu kursora.</span></div>
+      </div>
+      <div class="mode-panel" id="panel-cursor" role="tabpanel" aria-labelledby="tab-cursor" tabindex="0" hidden>
+        <div class="mode-index">02 / MOŻLIWOŚĆ ConnectSDK</div>
+        <div><h3>Kursor tylko z prawdziwym wsparciem.</h3><p>Ruch i wybór są wysyłane tylko przez aktywne urządzenie ConnectSDK <code>MouseControl</code>. Obecne odkrywanie rejestruje Cast i nie dowodzi obsługi myszy. Zwykłe połączenia Android TV pokazują tę opcję jako niedostępną.</p></div>
+        <div class="mode-foot"><span class="pill pill-amber">Niedostępny przy obecnym odkrywaniu Android TV</span><span>Bez emulacji protokołu.</span></div>
+      </div>
+      <p class="protocol-callout"><span aria-hidden="true">i</span><span><strong>Granica protokołu:</strong> ten fork nie wymyśla komunikatów kursora Android TV ani nie udaje, że wynik Cast discovery zapewnia kanał myszy.</span></p>
+    </section>
+
+    <section class="guide-section" id="guide" aria-labelledby="guide-title">
+      <div class="section-shell">
+        <div class="section-heading">
+          <p class="eyebrow">Dziewięć przejrzystych kroków</p>
+          <h2 id="guide-title">Od instalacji do<br><span>pierwszego ruchu.</span></h2>
+          <p>Wybierz krok, aby zobaczyć instrukcję. Instalacja jest obecnie ograniczona przez brak zweryfikowanego APK tej gałęzi.</p>
+        </div>
+        <div class="guide-layout">
+          <ol class="step-list" id="step-list" aria-label="Kolejne kroki konfiguracji"></ol>
+          <article class="step-card">
+            <p class="eyebrow" id="step-count">KROK 01 / 09</p>
+            <h3 id="step-title"></h3>
+            <p id="step-description"></p>
+            <a class="text-link" id="step-link" href="#release">Sprawdź status pobierania <span aria-hidden="true">↗</span></a>
+            <div class="step-progress" aria-hidden="true"><span id="step-progress"></span></div>
+            <p class="sr-only" id="step-announcement" aria-live="polite"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="calibration" aria-labelledby="calibration-title">
+      <div class="section-heading"><p class="eyebrow">Koniecznie kalibruj pozycję neutralną</p><h2 id="calibration-title">Ustal punkt neutralny.<br><span>Potem poruszaj się celowo.</span></h2></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01</span><h3>Sparuj urządzenie</h3><p>Połącz aplikację z kompatybilnym telewizorem w tej samej sieci Wi-Fi i zakończ parowanie.</p></article>
+        <article class="feature-card"><span class="feature-number">02</span><h3>Kalibruj</h3><p>Utrzymuj telefon w wygodnej pozycji, włącz MAGIC i wybierz <strong>Kalibruj pozycję neutralną</strong>.</p></article>
+        <article class="feature-card"><span class="feature-number">03</span><h3>Dostosuj</h3><p>Najpierw wybierz D-pad, potem zmień czułość i strefę martwą w <strong>Ustawienia → Sterowanie pilotem</strong>.</p></article>
+        <article class="feature-card"><span class="feature-number">04</span><h3>Zatrzymaj w każdej chwili</h3><p>Wyłącz MAGIC, aby odczyt czujnika i kanał myszy zostały zatrzymane. Zwykły pilot i touchpad pozostają dostępne.</p></article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block docs-block" id="docs" aria-labelledby="docs-title">
+      <div class="section-heading"><p class="eyebrow">Dokumentacja bez ukrytej usługi</p><h2 id="docs-title">Więcej szczegółów.</h2></div>
+      <div class="docs-grid">
+        <a class="doc-link" href="https://github.com/anonymousik/androidtvremote-magicmod/blob/feature/magic-gyroscope/README.md"><span>01</span><b>README i instalacja</b><span aria-hidden="true">↗</span></a>
+        <a class="doc-link" href="https://github.com/anonymousik/androidtvremote-magicmod/blob/feature/magic-gyroscope/docs/MAGIC_MODE.md"><span>02</span><b>Techniczny opis MAGIC</b><span aria-hidden="true">↗</span></a>
+        <a class="doc-link" href="https://github.com/anonymousik/androidtvremote-magicmod/blob/feature/magic-gyroscope/CHANGELOG.md"><span>03</span><b>Historia zmian</b><span aria-hidden="true">↗</span></a>
+        <a class="doc-link" href="https://github.com/anonymousik/androidtvremote-magicmod/blob/feature/magic-gyroscope/LICENSE"><span>04</span><b>Apache License 2.0</b><span aria-hidden="true">↗</span></a>
+        <a class="doc-link" href="https://github.com/anonymousik/androidtvremote-magicmod/issues"><span>05</span><b>Zgłoś problem</b><span aria-hidden="true">↗</span></a>
+        <a class="doc-link" href="https://github.com/harimoradiya/androidtvremote"><span>06</span><b>Oryginalny upstream</b><span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="section-shell section-block changelog-block" id="changelog" aria-labelledby="changelog-title">
+      <div class="section-heading"><p class="eyebrow">Historia projektu · Zachowano historię upstream</p><h2 id="changelog-title">Co się zmieniło.</h2></div>
+      <div class="timeline">
+        <article class="timeline-entry"><span class="timeline-date">NIERELEASEOWANE · FORK</span><div><h3>MAGIC i stroną projektu</h3><p>Dodano mapowanie rotation-vector na D-pad, kursor zależny od ConnectSDK, obsługę lifecycle, kalibrację, testy oraz statyczną stronę. Nie potwierdzono jeszcze APK ani wydania tej gałęzi.</p></div></article>
+        <article class="timeline-entry"><span class="timeline-date">1.4.0 · UPSTREAM</span><div><h3>Pierwsze publiczne wydanie open source</h3><p>Apache 2.0, dokumentacja i model bez reklam. Pełna historia znajduje się w <a href="https://github.com/anonymousik/androidtvremote-magicmod/blob/feature/magic-gyroscope/CHANGELOG.md">CHANGELOG</a>.</p></div></article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="release" aria-labelledby="release-title">
+      <div class="release-card">
+        <div><p class="eyebrow">Status pobierania · Bez domysłów</p><h2 id="release-title">Brak zweryfikowanego<br><span>wydania APK.</span></h2><p>Ta gałąź nie ma opublikowanego release ani tagu. Podstawowy APK został odziedziczony po bazowym commicie i nie został zbudowany z tego źródła, więc nie jest oferowany jako nowy artefakt.</p><a class="button button-primary" href="https://github.com/anonymousik/androidtvremote-magicmod/releases">Sprawdź GitHub Releases <span aria-hidden="true">↗</span></a></div>
+        <div class="release-status">
+          <div class="release-state"><span class="status-dot status-dot-muted"></span><span>BRAK ZWERYFIKOWANEGO WYDANIA</span></div>
+          <dl>
+            <div><dt>Status CI</dt><dd><a href="https://github.com/anonymousik/androidtvremote-magicmod/actions/workflows/android.yml">Skonfigurowane; brak zielonego runu</a></dd></div>
+            <div><dt>Artefakt gałęzi</dt><dd>Nie zweryfikowany</dd></div>
+            <div><dt>Debug APK</dt><dd>CI; nieprodukcyjny</dd></div>
+            <div><dt>Prerelease/stabilny</dt><dd>Brak publikacji i tagów</dd></div>
+            <div><dt>Podpisany APK MAGIC</dt><dd>Niepotwierdzony</dd></div>
+            <div><dt>Firebase</dt><dd>Brak produkcyjnej konfiguracji w repo</dd></div>
+            <div><dt>GitHub Pages</dt><dd>Workflow skonfigurowane; bez potwierdzonego deploymentu</dd></div>
+          </dl>
+          <p class="release-footnote">CI może publikować krótkotrwały artefakt debug po przejściu testów, lintu i builda. Używa opcjonalnej konfiguracji Firebase lub mocka i nie jest release'em produkcyjnym.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="privacy" aria-labelledby="privacy-title">
+      <div class="section-heading"><p class="eyebrow">Prywatność · Co robi kod</p><h2 id="privacy-title">Ruch pozostaje lokalny.<br><span>Telemetria jest jawna.</span></h2></div>
+      <div class="privacy-grid"><p>Próbki czujnika MAGIC są przetwarzane w telefonie. Do telewizora trafiają tylko kierunki D-pad lub potwierdzona operacja MouseControl. Strona nie ma backendu, analityki ani połączenia z TV.</p><p>Aplikacja zachowuje integracje Firebase Analytics i Crashlytics. Mogą rejestrować ekrany, wyniki połączeń, nazwy urządzeń i błędy oraz typy mediów. Konfiguracja produkcyjna Firebase nie znajduje się w repozytorium.</p></div>
+    </section>
+
+    <section class="faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="section-shell">
+        <div class="section-heading"><p class="eyebrow">FAQ · Rozwiązywanie problemów</p><h2 id="faq-title">Jasne odpowiedzi.</h2></div>
+        <div class="faq-list">
+          <details><summary>Czy ta strona steruje telewizorem?</summary><p>Nie. To statyczna dokumentacja. Sterowanie istnieje tylko w aplikacji Android i wymaga jej lokalnego połączenia z telewizorem.</p></details>
+          <details><summary>Dlaczego Virtual Cursor jest niedostępny?</summary><p>Protokół Android TV Remote w tej aplikacji obsługuje klawisze, nie względny ruch kursora. Cursor działa tylko z realnym ConnectSDK <code>MouseControl</code>. Obecne Cast discovery nie potwierdza tej możliwości.</p></details>
+          <details><summary>MAGIC nie steruje telewizorem — co sprawdzić?</summary><p>Sprawdź połączenie, sparowanie, dostępność czujnika rotation vector, kalibrację i czułość/strefę martwą. Zwykły D-pad i touchpad pozostają dostępne.</p></details>
+          <details><summary>Dlaczego nie ma przycisku pobierania APK?</summary><p>Nie ma zweryfikowanego APK tej gałęzi. Zakutego odziedziczonego APK nie należy traktować jako wersji MAGIC.</p></details>
+          <details><summary>Czy dane czujnika trafiają do analityki?</summary><p>Próbki orientacji MAGIC nie są wysyłane. Integracje Firebase mogą jednak rejestrować osobne zdarzenia i błędy opisane w sekcji prywatności.</p></details>
+          <details><summary>Które urządzenia mogą używać MAGIC?</summary><p>Wymagany jest game rotation vector lub rotation vector. Brak integracji surowego żyroskopu. UI pilota jest zablokowany w pionie.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="section-shell footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>PILOT<span class="brand-light"> / MAGIC</span></span></a><p>Niezależny fork · Apache License 2.0 · upstream Hari Moradiya</p><p class="disclaimer">Brak oficjalnego związku z LG, Google ani innymi producentami. „MAGIC” oznacza wyłącznie tryb ruchowy tego forka.</p><a class="footer-up" href="#top">Do góry ↑</a></div></footer>
+</body>
+</html>
