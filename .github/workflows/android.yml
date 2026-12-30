@@ -19,6 +19,38 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Verify Polish and English resources
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          pl = ET.parse("app/src/main/res/values/strings.xml").getroot()
+          en = ET.parse("app/src/main/res/values-en/strings.xml").getroot()
+          pl_values = {e.attrib["name"]: e.text or "" for e in pl.findall("string")}
+          en_values = {e.attrib["name"]: e.text or "" for e in en.findall("string")}
+
+          if set(pl_values) != set(en_values):
+              print("Missing Polish keys:", sorted(set(en_values) - set(pl_values)))
+              print("Missing English keys:", sorted(set(pl_values) - set(en_values)))
+              raise SystemExit(1)
+
+          placeholder = re.compile(r"%\d+\$(?:s|d)")
+          for name in sorted(pl_values):
+              pl_placeholders = placeholder.findall(pl_values[name])
+              en_placeholders = placeholder.findall(en_values[name])
+              if pl_placeholders != en_placeholders:
+                  raise SystemExit(
+                      f"Placeholder mismatch for {name}: PL={pl_placeholders}, EN={en_placeholders}"
+                  )
+
+          ET.parse("app/src/main/res/xml/locales_config.xml")
+          print(f"Verified {len(pl_values)} identical Polish and English string keys")
+          PY
+          node --check site/app.js
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

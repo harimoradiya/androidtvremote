@@ -24,7 +24,7 @@ for (const [index, tab] of modeTabs.entries()) {
 
 const isPolish = document.documentElement.lang === "pl";
 const steps = isPolish ? [
-  { title: "Poczekaj na zweryfikowaną wersję aplikacji", description: "Nie ma zweryfikowanego APK tej gałęzi. Nie instaluj odziedziczonego podpisanego APK jako wydania MAGIC; nie powstał z bieżących zmian. Czekaj na GitHub Release z wersją i sumą SHA-256.", link: "https://github.com/anonymousik/androidtvremote-magicmod/releases", label: "Sprawdź GitHub Releases" },
+  { title: "Pobierz wyłącznie zweryfikowany debug APK", description: "GitHub Actions zweryfikował debug APK z commita d182a0a w runie 52861808754: rozmiar 36 446 483 bajtów, SHA-256 3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c. To nie jest stable release. Nie instaluj odziedziczonego APK z bazowego commita jako wydania MAGIC.", link: "https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754", label: "Otwórz zweryfikowany run CI" },
   { title: "Połącz oba urządzenia z tą samą siecią", description: "Połącz telefon Android i kompatybilny Android TV z tą samą siecią Wi-Fi i podsiecią. Odkrywanie i parowanie używają istniejącej ścieżki sieci lokalnej." },
   { title: "Otwórz aplikację i sparuj urządzenia", description: "Uruchom zainstalowaną aplikację, otwórz Odkryj, wybierz telewizor i zakończ pokazane na TV pole parowania." },
   { title: "Włącz MAGIC na ekranie pilota", description: "Po połączeniu włącz tryb MAGIC. Czujnik jest rejestrowany tylko przy włączonym trybie, aktywnym ekranie i aktywnym połączeniu z TV." },
@@ -34,7 +34,7 @@ const steps = isPolish ? [
   { title: "Wróć do zwykłego pilota", description: "Wyłącz MAGIC, aby zatrzymać czujnik i wrócić do zwykłego D-pada lub touchpada. Kanał MouseControl jest zamykany przy wyjściu i rozłączeniu." },
   { title: "Rozwiąż typowy problem", description: "Sprawdź Wi-Fi, parowanie, czujnik, kalibrację i czułość/strefę martwą. Przy zgłoszeniu podaj model Android, telefon i TV oraz logi — nigdy nie wysyłaj haseł lub kluczy." }
 ] : [
-  { title: "Wait for a verified app build", description: "There is no verified APK for this branch yet. Do not install the inherited signed APK as a MAGIC release; it was not built from this source. Check GitHub Releases for a future artifact with a version and SHA-256.", link: "https://github.com/anonymousik/androidtvremote-magicmod/releases", label: "Check GitHub Releases" },
+  { title: "Download only the verified debug APK", description: "GitHub Actions verified a debug APK from commit d182a0a in run 52861808754: 36,446,483 bytes, SHA-256 3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c. It is not a stable release. Do not install the inherited base-branch APK as a MAGIC release.", link: "https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754", label: "Open the verified CI run" },
   { title: "Put both devices on the same network", description: "Connect the Android phone and compatible Android TV to the same Wi-Fi network/subnet. Discovery and pairing use the existing local-network path." },
   { title: "Open the app and pair", description: "Launch the installed app, open discovery, select the TV, and complete the pairing prompt shown by the television." },
   { title: "Enable MAGIC on the remote screen", description: "After connection, enable MAGIC. The sensor listener starts only when MAGIC is enabled, the remote screen is active, and the TV is connected." },

@@ -84,9 +84,9 @@ The app requires a local, ignored `app/google-services.json`. Do not commit real
 
 ## APK download and release status
 
-There is currently no verified release APK or tag for the MAGIC branch. The inherited APK from the base branch must not be presented or downloaded as an artifact of the new changes.
+GitHub Actions verified a debug APK from commit `d182a0a6ba88fc71e62000e99d44c9fbdc1dd220`: [Actions run 52861808754](https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754). The artifact is named `android-debug-non-production-d182a0a…`, is 36,446,483 bytes, and has SHA-256 `3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c`. It uses the standard Android Debug signer and a non-production Google Services configuration; it is neither a stable nor production release.
 
-Check:
+There is currently no stable release, prerelease, or tag for the MAGIC branch. The inherited base-branch APK must not be downloaded or presented as the new branch artifact. Check:
 
 - [Actions](https://github.com/anonymousik/androidtvremote-magicmod/actions)
 - [Releases](https://github.com/anonymousik/androidtvremote-magicmod/releases)

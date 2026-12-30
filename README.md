@@ -84,9 +84,9 @@ Aplikacja wymaga ignorowanego, lokalnego `app/google-services.json`. Nie commitu
 
 ## Pobieranie APK i status wydania
 
-Obecnie nie ma zweryfikowanego release APK ani tagu dla wersji z nowym trybem MAGIC. Oznacza to, że nie należy publikować ani instalować odziedziczonego APK z bazowego commita jako artefaktu nowych zmian.
+GitHub Actions potwierdziło debug APK z commitu `d182a0a6ba88fc71e62000e99d44c9fbdc1dd220`: [Actions run 52861808754](https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754). Artefakt ma nazwę `android-debug-non-production-d182a0a…`, rozmiar 36 446 483 bajtów i SHA-256 `3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c`. Jest podpisany standardowym kluczem Android Debug, wykorzystuje nieprodukcyjną konfigurację Google Services i nie jest stabilnym ani produkcyjnym wydaniem.
 
-Aktualny status sprawdzaj w:
+Nie ma jeszcze stable release ani prerelease/tagu. Nie należy instalować odziedziczonego APK z bazowego commita jako artefaktu nowych zmian. Aktualny status sprawdzaj w:
 
 - [Actions](https://github.com/anonymousik/androidtvremote-magicmod/actions)
 - [Releases](https://github.com/anonymousik/androidtvremote-magicmod/releases)

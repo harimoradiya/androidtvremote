@@ -40,7 +40,7 @@
           <a class="button button-primary" href="#guide">Przewodnik instalacji <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="https://github.com/anonymousik/androidtvremote-magicmod">Kod źródłowy <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="honest-note"><strong>Brak zweryfikowanego APK.</strong> Poniższy status nie wymyśla wersji ani wydania.</p>
+        <p class="honest-note"><strong>Zweryfikowano debug APK.</strong> Nie jest to release ani produkcyjna wersja podpisana.</p>
       </div>
       <div class="hero-art" aria-label="Ilustracja mapowania ruchu telefonu na kierunki nawigacji">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -136,7 +136,7 @@
 
     <section class="section-shell section-block" id="release" aria-labelledby="release-title">
       <div class="release-card">
-        <div><p class="eyebrow">Status pobierania · Bez domysłów</p><h2 id="release-title">Brak zweryfikowanego<br><span>wydania APK.</span></h2><p>Ta gałąź nie ma opublikowanego release ani tagu. Podstawowy APK został odziedziczony po bazowym commicie i nie został zbudowany z tego źródła, więc nie jest oferowany jako nowy artefakt.</p><a class="button button-primary" href="https://github.com/anonymousik/androidtvremote-magicmod/releases">Sprawdź GitHub Releases <span aria-hidden="true">↗</span></a></div>
+        <div><p class="eyebrow">Status pobierania · Zweryfikowany debug CI</p><h2 id="release-title">Zweryfikowano debug APK,<br><span>nie publikowano release.</span></h2><p>Run <a href="https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754">52861808754</a> z commita d182a0a zakończył się sukcesem testów, lint i assemble. APK ma 36 446 483 bajtów i SHA-256 3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c. Nie ma stable release ani tagu.</p><a class="button button-primary" href="https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754">Otwórz run i pobierz artifact <span aria-hidden="true">↗</span></a></div>
         <div class="release-status">
           <div class="release-state"><span class="status-dot status-dot-muted"></span><span>BRAK ZWERYFIKOWANEGO WYDANIA</span></div>
           <dl>
@@ -165,7 +165,7 @@
           <details><summary>Czy ta strona steruje telewizorem?</summary><p>Nie. To statyczna dokumentacja. Sterowanie istnieje tylko w aplikacji Android i wymaga jej lokalnego połączenia z telewizorem.</p></details>
           <details><summary>Dlaczego Virtual Cursor jest niedostępny?</summary><p>Protokół Android TV Remote w tej aplikacji obsługuje klawisze, nie względny ruch kursora. Cursor działa tylko z realnym ConnectSDK <code>MouseControl</code>. Obecne Cast discovery nie potwierdza tej możliwości.</p></details>
           <details><summary>MAGIC nie steruje telewizorem — co sprawdzić?</summary><p>Sprawdź połączenie, sparowanie, dostępność czujnika rotation vector, kalibrację i czułość/strefę martwą. Zwykły D-pad i touchpad pozostają dostępne.</p></details>
-          <details><summary>Dlaczego nie ma przycisku pobierania APK?</summary><p>Nie ma zweryfikowanego APK tej gałęzi. Zakutego odziedziczonego APK nie należy traktować jako wersji MAGIC.</p></details>
+          <details><summary>Gdzie pobrać zweryfikowane debug APK?</summary><p>Zweryfikowany artifact znajduje się w <a href="https://github.com/anonymousik/androidtvremote-magicmod/actions/runs/52861808754">runie CI 52861808754</a>. APK ma 36 446 483 bajtów i SHA-256 3874af2ae1f5d000e8dfd802912a30be8f98e18fb33bb5b975c56ffdd3c50b8c. Nie jest release'em ani produkcyjnie podpisanym APK.</p></details>
           <details><summary>Czy dane czujnika trafiają do analityki?</summary><p>Próbki orientacji MAGIC nie są wysyłane. Integracje Firebase mogą jednak rejestrować osobne zdarzenia i błędy opisane w sekcji prywatności.</p></details>
           <details><summary>Które urządzenia mogą używać MAGIC?</summary><p>Wymagany jest game rotation vector lub rotation vector. Brak integracji surowego żyroskopu. UI pilota jest zablokowany w pionie.</p></details>
         </div>
