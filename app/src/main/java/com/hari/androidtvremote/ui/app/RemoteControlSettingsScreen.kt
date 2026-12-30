@@ -406,7 +406,7 @@ private fun DefaultPadModeSelector(
 private fun <T> ThemeChipRow(
     options: List<T>,
     selected: T,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
     Row(
