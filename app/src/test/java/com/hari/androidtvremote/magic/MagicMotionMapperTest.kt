@@ -95,8 +95,8 @@ class MagicMotionMapperTest {
         )
         assertTrue(controller.start())
         source.emit(0f, 0f, 0L)
-        source.emit(0f, 0f, 1L)
         source.emit(10f, 0f, 41L)
+        source.emit(20f, 0f, 81L)
 
         assertEquals(CursorMotion(80f, 0f), cursorMotion)
         assertNull(dpadCommand)
